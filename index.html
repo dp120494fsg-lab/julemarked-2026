@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>_lagvis_ — Lag din egen gave | Створи свій подарунок</title>
+  <title>_lagvis_ — Lag din egen gave | Створи свій подарунок (Visual Inspector)</title>
   <style>
     :root {
       --bg: #f6f7f5;
@@ -17,6 +17,9 @@
       --border: #d9e2ec;
       --radius: 14px;
       --shadow: 0 4px 16px rgba(16, 24, 40, 0.06);
+      --inspector-bg: #10241b;
+      --inspector-surface: #183428;
+      --inspector-border: rgba(255, 255, 255, 0.14);
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -26,8 +29,136 @@
       background-color: var(--bg);
       color: var(--text);
       line-height: 1.55;
+      min-height: 100vh;
     }
     a { color: inherit; text-decoration: none; }
+
+    /* Compact Visual Inspection Bar */
+    .inspector-bar {
+      background: var(--inspector-bg);
+      color: #ffffff;
+      border-bottom: 1px solid var(--inspector-border);
+      position: sticky;
+      top: 0;
+      z-index: 200;
+      font-size: 0.82rem;
+    }
+    .inspector-bar.collapsed .inspector-controls-row {
+      display: none;
+    }
+    .inspector-top-strip {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 6px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .inspector-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+    .inspector-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #4ade80;
+      box-shadow: 0 0 8px #4ade80;
+    }
+    .inspector-meta {
+      color: rgba(255, 255, 255, 0.75);
+      font-size: 0.76rem;
+    }
+    .inspector-toggle-btn {
+      background: var(--inspector-surface);
+      color: #ffffff;
+      border: 1px solid var(--inspector-border);
+      border-radius: 7px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .inspector-toggle-btn:hover {
+      background: #234939;
+    }
+    .inspector-controls-row {
+      background: #0b1913;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .inspector-controls-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 8px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .inspector-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .inspector-label {
+      color: rgba(255, 255, 255, 0.68);
+      font-size: 0.75rem;
+      font-weight: 600;
+      margin-right: 2px;
+    }
+    .vp-btn, .jump-btn {
+      background: var(--inspector-surface);
+      color: rgba(255, 255, 255, 0.9);
+      border: 1px solid var(--inspector-border);
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .vp-btn:hover, .jump-btn:hover {
+      background: #244d3c;
+      color: #ffffff;
+    }
+    .vp-btn.active {
+      background: var(--vipps);
+      border-color: var(--vipps);
+      color: #ffffff;
+    }
+
+    /* Viewport Frame Wrapper */
+    .preview-stage {
+      width: 100%;
+      padding: 12px 0 24px;
+      display: flex;
+      justify-content: center;
+      transition: padding 0.2s ease;
+    }
+    .preview-stage.framed {
+      padding: 18px 12px 36px;
+      background: #e3e8e4;
+    }
+    .viewport-frame {
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg);
+      transition: max-width 0.22s ease, box-shadow 0.22s ease, border-radius 0.22s ease;
+    }
+    .preview-stage.framed .viewport-frame {
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.14);
+      overflow-x: clip;
+    }
+
     .container { max-width: 1040px; margin: 0 auto; padding: 0 16px; }
 
     header {
@@ -42,23 +173,47 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 14px;
       padding: 14px 0;
     }
     .brand { display: flex; flex-direction: column; }
-    .brand-title { font-size: 1.55rem; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); }
-    .brand-tagline { font-size: 0.88rem; color: var(--muted); font-weight: 500; }
-    .header-controls { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-    .social-links { display: flex; gap: 8px; }
+    .brand-title { font-size: 1.65rem; font-weight: 800; letter-spacing: -0.02em; color: var(--primary); }
+    .brand-tagline { font-size: 0.9rem; color: var(--muted); font-weight: 500; }
+    .header-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+    .social-links { display: flex; gap: 12px; align-items: center; }
     .social-pill {
-      padding: 6px 11px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 20px;
       border-radius: 999px;
-      background: var(--surface-soft);
-      font-size: 0.82rem;
-      font-weight: 600;
-      color: var(--primary);
+      font-size: 1.04rem;
+      font-weight: 800;
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
     }
-    .social-pill:hover { background: #dce5dc; }
+    .social-pill:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.24);
+      filter: brightness(1.06);
+    }
+    .social-icon {
+      width: 26px;
+      height: 26px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .social-ig {
+      background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+    }
+    .social-tt {
+      background: #010101;
+      border: 2px solid #25f4ee;
+      box-shadow: 3px 3px 0 #fe2c55, -2px -2px 0 #25f4ee;
+    }
 
     .lang-switch {
       display: inline-flex;
@@ -70,9 +225,9 @@
     .lang-btn {
       border: none;
       background: transparent;
-      padding: 5px 11px;
+      padding: 6px 12px;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.85rem;
       font-weight: 700;
       cursor: pointer;
       color: var(--muted);
@@ -83,9 +238,9 @@
       border: none;
       background: var(--primary);
       color: #ffffff;
-      padding: 7px 13px;
+      padding: 9px 16px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.9rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -106,9 +261,9 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 5px 11px;
+      padding: 6px 13px;
       border-radius: 999px;
-      font-size: 0.8rem;
+      font-size: 0.84rem;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
@@ -141,6 +296,8 @@
     .btn-primary:hover { background: var(--primary-hover); }
     .btn-secondary { background: var(--surface-soft); color: var(--primary); }
     .btn-secondary:hover { background: #dce5dc; }
+    .btn-vipps { background: var(--vipps); color: #ffffff; }
+    .btn-vipps:hover { filter: brightness(0.95); }
 
     section { margin: 24px 0; }
     .section-head { margin-bottom: 14px; }
@@ -344,13 +501,13 @@
     .card-actions { display: flex; flex-direction: column; gap: 6px; }
     .btn-add-cart {
       width: 100%;
-      padding: 8px 10px;
+      padding: 9px 10px;
       border-radius: 8px;
       border: none;
       background: var(--primary);
       color: #ffffff;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.86rem;
       cursor: pointer;
     }
     .btn-add-cart:hover { background: var(--primary-hover); }
@@ -410,15 +567,22 @@
       flex-shrink: 0;
     }
     .delivery-opt-label { font-size: 0.86rem; font-weight: 700; color: var(--text); }
-    .delivery-notice {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: 9px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #78350f;
-      font-size: 0.82rem;
-      font-weight: 600;
+    .vipps-pay-box {
+      margin-top: 12px;
+      padding: 14px;
+      border-radius: 10px;
+      background: #fff4ef;
+      border: 1px solid #fecbb6;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .vipps-pay-text {
+      color: #7c2d12;
+      font-size: 1rem;
+      font-weight: 700;
     }
 
     .cart-card, .form-card {
@@ -446,11 +610,11 @@
     .cart-row-sub { font-size: 0.8rem; color: var(--muted); }
     .qty-controls { display: inline-flex; align-items: center; gap: 6px; }
     .qty-btn {
-      width: 28px; height: 28px; border-radius: 7px;
+      width: 30px; height: 30px; border-radius: 7px;
       border: 1px solid var(--border); background: #ffffff;
-      font-weight: 700; cursor: pointer;
+      font-weight: 800; font-size: 1rem; cursor: pointer;
     }
-    .qty-val { min-width: 22px; text-align: center; font-weight: 700; font-size: 0.9rem; }
+    .qty-val { min-width: 24px; text-align: center; font-weight: 700; font-size: 0.95rem; }
     .remove-btn {
       border: none; background: transparent; color: #b91c1c;
       font-size: 0.82rem; font-weight: 700; cursor: pointer; padding: 4px 6px;
@@ -466,8 +630,7 @@
       gap: 12px;
       margin-bottom: 16px;
     }
-    .cart-total-label { font-size: 1rem; font-weight: 800; color: var(--primary); }
-    .cart-note { font-size: 0.82rem; color: var(--muted); }
+    .cart-total-label { font-size: 1.05rem; font-weight: 800; color: var(--primary); }
 
     .checkout-panel {
       background: #fff8f5;
@@ -526,6 +689,49 @@
     }
     .status-box.visible { display: block; }
 
+    /* Quick Add-to-Cart Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.58);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 999;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: #ffffff;
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.22);
+      border: 1px solid var(--border);
+    }
+    .modal-title { font-size: 1.15rem; font-weight: 800; color: var(--primary); margin-bottom: 6px; }
+    .modal-item-name { font-size: 0.96rem; font-weight: 700; color: var(--text); margin-bottom: 14px; }
+    .modal-qty-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 14px;
+      margin-bottom: 14px;
+    }
+    .modal-qty-controls { display: inline-flex; align-items: center; gap: 12px; }
+    .modal-qty-btn {
+      width: 36px; height: 36px; border-radius: 9px;
+      border: 1px solid var(--border); background: #ffffff;
+      font-size: 1.2rem; font-weight: 800; cursor: pointer;
+    }
+    .modal-qty-num { font-size: 1.15rem; font-weight: 800; min-width: 28px; text-align: center; }
+    .modal-subtotal { font-size: 0.98rem; font-weight: 800; color: var(--primary); margin-bottom: 16px; text-align: right; }
+    .modal-actions { display: flex; flex-direction: column; gap: 9px; }
+
     footer {
       margin-top: 32px;
       padding: 20px 0 32px;
@@ -538,241 +744,357 @@
 </head>
 <body>
 
-  <header>
-    <div class="container header-inner">
-      <div class="brand">
-        <span class="brand-title">_lagvis_</span>
-        <span class="brand-tagline" data-i18n="tagline">Lag din egen gave</span>
+  <!-- Top Visual Inspector Bar -->
+  <div id="inspectorBar" class="inspector-bar">
+    <div class="inspector-top-strip">
+      <div class="inspector-brand">
+        <span class="inspector-dot"></span>
+        <span>_lagvis_ v6 Visual Inspector</span>
+        <span id="viewportReadout" class="inspector-meta">Desktop (100%)</span>
       </div>
+      <button type="button" id="toggleInspectorBtn" class="inspector-toggle-btn" onclick="toggleInspectorBar()">
+        Згорнути панель
+      </button>
+    </div>
 
-      <div class="header-controls">
-        <div class="social-links">
-          <a class="social-pill" href="https://www.instagram.com/_lagvis_/" target="_blank" rel="noopener">Instagram</a>
-          <a class="social-pill" href="https://www.tiktok.com/@_lagvis_" target="_blank" rel="noopener">TikTok</a>
+    <div class="inspector-controls-row">
+      <div class="inspector-controls-inner">
+        <div class="inspector-group">
+          <span class="inspector-label">Екран:</span>
+          <button type="button" class="vp-btn active" data-vp="desktop" onclick="setViewportMode('desktop')">Desktop (100%)</button>
+          <button type="button" class="vp-btn" data-vp="tablet" onclick="setViewportMode('tablet')">Tablet (768px)</button>
+          <button type="button" class="vp-btn" data-vp="mobile" onclick="setViewportMode('mobile')">Mobile (390px)</button>
         </div>
 
-        <div class="lang-switch" role="group" aria-label="Language switcher">
-          <button type="button" class="lang-btn active" data-lang="no">NO</button>
-          <button type="button" class="lang-btn" data-lang="uk">UK</button>
-          <button type="button" class="lang-btn" data-lang="en">EN</button>
+        <div class="inspector-group">
+          <span class="inspector-label">Розділи:</span>
+          <button type="button" class="jump-btn" onclick="jumpToSection('spotlight')">Актуальне</button>
+          <button type="button" class="jump-btn" onclick="jumpToSection('catalog')">Каталог</button>
+          <button type="button" class="jump-btn" onclick="jumpToSection('cart-section')">Кошик</button>
+          <button type="button" class="jump-btn" onclick="jumpToSection('custom-order')">Запит</button>
         </div>
-
-        <button type="button" class="cart-top-btn" onclick="scrollToCart()">
-          <span data-i18n="cartBtn">Handlekurv</span> (<span id="topCartCount">0</span>)
-        </button>
       </div>
     </div>
-  </header>
+  </div>
 
-  <main class="container">
+  <!-- Live Catalog Preview Stage -->
+  <div id="previewStage" class="preview-stage">
+    <div id="viewportFrame" class="viewport-frame">
 
-    <section class="hero">
-      <div class="hero-card">
-        <div class="hero-badges">
-          <span class="badge badge-vipps">Vipps</span>
-          <span class="badge" data-i18n="badgePla">PLA • _lagvis_ katalog</span>
-        </div>
-        <h1 data-i18n="heroTitle">Lag din egen gave eller velg ferdige produkter fra lager</h1>
-        <p data-i18n="heroSubtitle">
-          Kjøp tilgjengelige produkter via handlekurven eller send en forespørsel om egen idé, farger, navn eller bedriftsløsning.
-        </p>
-        <div class="hero-actions">
-          <a href="#spotlight" class="btn btn-light" data-i18n="btnHolidayTop">Jul &amp; interaktive leker</a>
-          <a href="#catalog" class="btn btn-outline-light" data-i18n="heroBtnCatalog">Alle 5 hovedkategorier</a>
-          <a href="#custom-order" class="btn btn-outline-light" onclick="selectTopic('custom')" data-i18n="heroBtnCustom">Individuell bestilling / Egen idé</a>
-        </div>
-      </div>
-    </section>
+      <header>
+        <div class="container header-inner">
+          <div class="brand">
+            <span class="brand-title">_lagvis_</span>
+            <span class="brand-tagline" data-i18n="tagline">Lag din egen gave</span>
+          </div>
 
-    <section id="spotlight">
-      <div class="section-head">
-        <h2 data-i18n="spotlightTitle">Aktuelt nå: Julepynt og interaktive leker</h2>
-        <p data-i18n="spotlightSub">Rask tilgang til sesongens julepynt og interaktive fidget-leker øverst i katalogen.</p>
-      </div>
+          <div class="header-controls">
+            <div class="social-links">
+              <a class="social-pill social-ig" href="https://www.instagram.com/_lagvis_/" target="_blank" rel="noopener">
+                <span class="social-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <circle cx="12" cy="12" r="4"></circle>
+                    <circle cx="17.5" cy="6.5" r="1.2" fill="#ffffff" stroke="none"></circle>
+                  </svg>
+                </span>
+                <span>Instagram</span>
+              </a>
+              <a class="social-pill social-tt" href="https://www.tiktok.com/@_lagvis_" target="_blank" rel="noopener">
+                <span class="social-icon" aria-hidden="true">
+                  <svg width="26" height="26" viewBox="0 0 24 24" fill="#ffffff">
+                    <path d="M19.59 6.69a4.83 4.83 0 0 1-3.77-4.25V2h-3.45v13.67a2.89 2.89 0 0 1-5.2 1.74 2.89 2.89 0 0 1 2.31-4.64 2.93 2.93 0 0 1 .88.13V9.4a6.84 6.84 0 0 0-1-.05A6.33 6.33 0 0 0 5 20.1a6.34 6.34 0 0 0 10.86-4.43v-7a8.16 8.16 0 0 0 4.77 1.52v-3.4a4.85 4.85 0 0 1-1-.1z"/>
+                  </svg>
+                </span>
+                <span>TikTok</span>
+              </a>
+            </div>
 
-      <div class="spotlight-card">
-        <div class="spotlight-tabs">
-          <button type="button" class="tab-btn active" data-spot="3.1" onclick="setSpotlight('3.1')" data-i18n="tabHoliday">Jul og Nyttår (3.1)</button>
-          <button type="button" class="tab-btn" data-spot="5.3" onclick="setSpotlight('5.3')" data-i18n="tabInteractive">Interaktive leker &amp; fidgets (5.3)</button>
-        </div>
-        <div id="spotlightGrid" class="products-grid"></div>
-      </div>
-    </section>
+            <div class="lang-switch" role="group" aria-label="Language switcher">
+              <button type="button" class="lang-btn active" data-lang="no">NO</button>
+              <button type="button" class="lang-btn" data-lang="uk">UK</button>
+              <button type="button" class="lang-btn" data-lang="en">EN</button>
+            </div>
 
-    <section>
-      <div class="help-banner">
-        <div>
-          <h3 data-i18n="helpTitle">Usikker på hva du skal velge?</h3>
-          <p data-i18n="helpText">
-            Send oss en melding med hva du ser etter eller hvem gaven er til — så tar vi kontakt og foreslår alternativer før vi deler Vipps-detaljer.
-          </p>
-        </div>
-        <a href="#custom-order" class="btn btn-primary" onclick="selectTopic('unsure')" data-i18n="helpBtn">Spør oss</a>
-      </div>
-    </section>
-
-    <section id="catalog">
-      <div class="section-head">
-        <h2 data-i18n="catTitle">Katalog — 5 hovedkategorier</h2>
-        <p data-i18n="catSub">Velg kategori og underkategori. Tilgjengelige varer kan legges i handlekurven, og alle varer kan også bestilles på forespørsel.</p>
-      </div>
-      <div id="pillarsContainer" class="pillars-list"></div>
-    </section>
-
-    <section id="cart-section">
-      <div class="section-head">
-        <h2 data-i18n="cartTitle">Handlekurv (varer på lager)</h2>
-        <p data-i18n="cartSub">Velg varer i katalogen, velg leveringsmåte og gå til bestilling. Detaljer og Vipps-info avtales etter at vi tar kontakt.</p>
-      </div>
-
-      <div class="cart-card">
-        <div id="cartItemsList"></div>
-
-        <div class="delivery-box" id="cartDeliveryBox">
-          <div class="delivery-box-title" data-i18n="deliveryTitle">Levering eller henting (velg ett alternativ)</div>
-          <div class="delivery-box-sub" data-i18n="deliverySub">Vi avtaler tidspunkt og detaljer før betaling via Vipps.</div>
-          <div id="cartDeliveryOptions" class="delivery-options-grid"></div>
-          <div class="delivery-notice" data-i18n="prepayNotice">
-            Viktig: Detaljer om bestilling og levering avtales først med deg — deretter sender vi Vipps-informasjon.
+            <button type="button" class="cart-top-btn" onclick="scrollToCart()">
+              <span data-i18n="cartBtn">Handlekurv</span> (<span id="topCartCount">0</span>)
+            </button>
           </div>
         </div>
+      </header>
 
-        <div class="cart-summary">
-          <div>
-            <div class="cart-total-label"><span data-i18n="cartTotal">Sum</span>: <span id="cartTotalAmount">0</span> NOK</div>
-            <div class="cart-note" data-i18n="cartNote">Vennligst merk: «80 / 150», frakt/levering og avtalte priser beregnes endelig ved bekreftelse.</div>
+      <main class="container">
+
+        <section class="hero">
+          <div class="hero-card">
+            <div class="hero-badges">
+              <button type="button" class="badge badge-vipps" style="border:none; cursor:pointer;" onclick="revealVippsHero(this)" data-i18n="vippsClickPay">Trykk for å betale med Vipps</button>
+              <span class="badge" data-i18n="badgePla">PLA • _lagvis_ katalog</span>
+            </div>
+            <h1 data-i18n="heroTitle">Lag din egen gave eller velg ferdige produkter fra lager</h1>
+            <p data-i18n="heroSubtitle">
+              Kjøp tilgjengelige produkter via handlekurven eller send en forespørsel om egen idé, farger, navn eller bedriftsløsning.
+            </p>
+            <div class="hero-actions">
+              <a href="#spotlight" class="btn btn-light" data-i18n="btnHolidayTop">Jul &amp; interaktive leker</a>
+              <a href="#catalog" class="btn btn-outline-light" data-i18n="heroBtnCatalog">Alle 5 hovedkategorier</a>
+              <a href="#custom-order" class="btn btn-outline-light" onclick="selectTopic('custom')" data-i18n="heroBtnCustom">Individuell bestilling / Egen idé</a>
+            </div>
           </div>
-          <button type="button" class="btn btn-primary" onclick="openCartCheckout()" data-i18n="btnProceedPay">Gå til bestilling / avtale</button>
-        </div>
+        </section>
 
-        <div id="cartCheckoutPanel" class="checkout-panel">
-          <h4 data-i18n="checkoutHeading">Bestillingsbekreftelse (Avtale først → Vipps)</h4>
-          <p id="checkoutSummaryText"></p>
+        <section id="spotlight">
+          <div class="section-head">
+            <h2 data-i18n="spotlightTitle">Aktuelt nå: Julepynt og interaktive leker</h2>
+            <p data-i18n="spotlightSub">Rask tilgang til sesongens julepynt og interaktive fidget-leker øverst i katalogen.</p>
+          </div>
 
-          <form id="cartOrderForm" action="https://formsubmit.co/Dp120494fsg@gmail.com" method="POST">
-            <input type="hidden" name="_subject" value="Ny handlekurv-bestilling fra _lagvis_!" />
-            <input type="hidden" name="_captcha" value="false" />
-            <input type="hidden" id="cartOrderPayload" name="order_items" value="" />
-            <input type="hidden" id="cartOrderTotalField" name="total_nok" value="0 NOK" />
-            <input type="hidden" id="cartDeliveryField" name="delivery_option" value="" />
+          <div class="spotlight-card">
+            <div class="spotlight-tabs">
+              <button type="button" class="tab-btn active" data-spot="3.1" onclick="setSpotlight('3.1')" data-i18n="tabHoliday">Jul og Nyttår (3.1)</button>
+              <button type="button" class="tab-btn" data-spot="5.3" onclick="setSpotlight('5.3')" data-i18n="tabInteractive">Interaktive leker &amp; fidgets (5.3)</button>
+            </div>
+            <div id="spotlightGrid" class="products-grid"></div>
+          </div>
+        </section>
 
-            <div class="form-grid">
-              <div class="form-group">
-                <label for="cartName" data-i18n="lblName">Ditt navn *</label>
-                <input type="text" id="cartName" name="name" required />
+        <section>
+          <div class="help-banner">
+            <div>
+              <h3 data-i18n="helpTitle">Usikker på hva du skal velge?</h3>
+              <p data-i18n="helpText">
+                Send oss en melding med hva du ser etter eller hvem gaven er til — så tar vi kontakt og foreslår alternativer for deg.
+              </p>
+            </div>
+            <a href="#custom-order" class="btn btn-primary" onclick="selectTopic('unsure')" data-i18n="helpBtn">Spør oss</a>
+          </div>
+        </section>
+
+        <section id="catalog">
+          <div class="section-head">
+            <h2 data-i18n="catTitle">Katalog — 5 hovedkategorier</h2>
+            <p data-i18n="catSub">Velg kategori og underkategori. Tilgjengelige varer kan legges i handlekurven, og alle varer kan også bestilles på forespørsel.</p>
+          </div>
+          <div id="pillarsContainer" class="pillars-list"></div>
+        </section>
+
+        <section id="cart-section">
+          <div class="section-head">
+            <h2 data-i18n="cartTitle">Handlekurv (varer på lager)</h2>
+            <p data-i18n="cartSub">Velg varer i katalogen, velg leveringsmåte og gå til betaling.</p>
+          </div>
+
+          <div class="cart-card">
+            <div id="cartItemsList"></div>
+
+            <div class="delivery-box" id="cartDeliveryBox">
+              <div class="delivery-box-title" data-i18n="deliveryTitle">Levering eller henting (velg ett alternativ)</div>
+              <div class="delivery-box-sub" data-i18n="deliverySub">Velg ønsket levering eller henting før betaling.</div>
+              <div id="cartDeliveryOptions" class="delivery-options-grid"></div>
+            </div>
+
+            <div class="cart-summary">
+              <div class="cart-total-label"><span data-i18n="cartTotal">Sum</span>: <span id="cartTotalAmount">0</span> NOK</div>
+              <button type="button" class="btn btn-vipps" onclick="openCartCheckout()" data-i18n="btnProceedPay">Gå til betaling (Vipps)</button>
+            </div>
+
+            <div id="cartCheckoutPanel" class="checkout-panel">
+              <h4 data-i18n="checkoutHeading">Betaling og bestilling</h4>
+              <p id="checkoutSummaryText"></p>
+              <div class="vipps-pay-box" style="margin-bottom: 14px;">
+                <span class="vipps-pay-text"><span data-i18n="vippsBoxText">Vipps-nummer:</span> <strong>405 91 674</strong></span>
+                <button type="button" class="btn btn-vipps" onclick="copyVippsNumber(this)" data-i18n="vippsBtnLabel">Kopier nummer</button>
               </div>
-              <div class="form-group">
-                <label for="cartContact" data-i18n="lblContact">Telefon eller Instagram / TikTok *</label>
-                <input type="text" id="cartContact" name="contact" required placeholder="+47 ... / @_lagvis_" />
+
+              <form id="cartOrderForm" action="https://formsubmit.co/Dp120494fsg@gmail.com" method="POST">
+                <input type="hidden" name="_subject" value="Ny handlekurv-bestilling fra _lagvis_!" />
+                <input type="hidden" name="_captcha" value="false" />
+                <input type="hidden" id="cartOrderPayload" name="order_items" value="" />
+                <input type="hidden" id="cartOrderTotalField" name="total_nok" value="0 NOK" />
+                <input type="hidden" id="cartDeliveryField" name="delivery_option" value="" />
+
+                <div class="form-grid">
+                  <div class="form-group">
+                    <label for="cartName" data-i18n="lblName">Ditt navn *</label>
+                    <input type="text" id="cartName" name="name" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="cartContact" data-i18n="lblContact">Telefon eller Instagram / TikTok *</label>
+                    <input type="text" id="cartContact" name="contact" required placeholder="+47 ... / @_lagvis_" />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="cartDeliveryNote" data-i18n="lblDeliveryNote">Kommentar til levering / henting (valgfritt)</label>
+                  <input type="text" id="cartDeliveryNote" name="delivery_note" placeholder="..." />
+                </div>
+
+                <label class="consent-row">
+                  <input type="checkbox" name="consent" required />
+                  <span data-i18n="consentText">Jeg samtykker til at _lagvis_ kan kontakte meg via oppgitte kontaktopplysninger i forbindelse med forespørselen min.</span>
+                </label>
+
+                <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btnConfirmOrder">Send bestilling</button>
+              </form>
+
+              <div id="cartConfirmationBox" class="status-box"></div>
+            </div>
+          </div>
+        </section>
+
+        <section id="custom-order">
+          <div class="section-head">
+            <h2 data-i18n="customTitle">Individuell bestilling og forespørsel</h2>
+            <p data-i18n="customSub">For spesialbestillinger, farger, navn, logo eller egen idé. Pris og detaljer avtales ved forespørsel.</p>
+          </div>
+
+          <div class="form-card">
+            <form id="customInquiryForm" action="https://formsubmit.co/Dp120494fsg@gmail.com" method="POST" enctype="multipart/form-data">
+              <input type="hidden" name="_subject" value="Ny individuell forespørsel fra _lagvis_!" />
+              <input type="hidden" name="_captcha" value="false" />
+              <input type="hidden" id="customDeliveryField" name="delivery_option" value="" />
+
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="customName" data-i18n="lblName">Ditt navn *</label>
+                  <input type="text" id="customName" name="name" required />
+                </div>
+                <div class="form-group">
+                  <label for="customContact" data-i18n="lblContact">Telefon eller Instagram / TikTok *</label>
+                  <input type="text" id="customContact" name="contact" required placeholder="+47 ... / @_lagvis_" />
+                </div>
               </div>
-            </div>
 
-            <div class="form-group">
-              <label for="cartDeliveryNote" data-i18n="lblDeliveryNote">Kommentar til levering / henting (valgfritt)</label>
-              <input type="text" id="cartDeliveryNote" name="delivery_note" placeholder="..." />
-            </div>
+              <div class="form-grid">
+                <div class="form-group">
+                  <label for="customEmail" data-i18n="lblEmail">E-post (valgfritt)</label>
+                  <input type="email" id="customEmail" name="email" placeholder="name@example.com" />
+                </div>
+                <div class="form-group">
+                  <label for="customTopic" data-i18n="lblTopic">Kategori / Type</label>
+                  <select id="customTopic" name="topic">
+                    <option value="unsure" data-i18n="optUnsure">Usikker — hjelp meg å velge</option>
+                    <option value="custom" data-i18n="optCustom">Egen idé / Individuell bestilling</option>
+                    <option value="1" data-i18n="opt1">1. QR-skilt, Vipps-stativer og navigasjon</option>
+                    <option value="2" data-i18n="opt2">2. Bedriftsgaver, suvenirer og premier</option>
+                    <option value="3" data-i18n="opt3">3. Gaver til høytider, familie og «Dine ideer»</option>
+                    <option value="4" data-i18n="opt4">4. Lamper, fotolamper og vaser</option>
+                    <option value="5" data-i18n="opt5">5. Byggesett og leker for barn (PLA)</option>
+                  </select>
+                </div>
+              </div>
 
-            <label class="consent-row">
-              <input type="checkbox" name="consent" required />
-              <span data-i18n="consentText">Jeg samtykker til at _lagvis_ kan kontakte meg via oppgitte kontaktopplysninger i forbindelse med forespørselen min.</span>
-            </label>
+              <div class="form-group">
+                <label for="customSelectedItem" data-i18n="lblSelectedItem">Valgt vare eller idé</label>
+                <input type="text" id="customSelectedItem" name="selected_item" placeholder="..." />
+              </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btnConfirmOrder">Send bestilling for å avtale detaljer (deretter Vipps)</button>
-          </form>
+              <div class="form-group">
+                <label for="customMessage" data-i18n="lblMessage">Beskrivelse, farger, tekst, størrelse eller antall *</label>
+                <textarea id="customMessage" name="message" rows="4" required></textarea>
+              </div>
 
-          <div id="cartConfirmationBox" class="status-box"></div>
+              <div class="delivery-box" id="customDeliveryBox">
+                <div class="delivery-box-title" data-i18n="deliveryTitle">Levering eller henting (velg ett alternativ)</div>
+                <div class="delivery-box-sub" data-i18n="deliverySub">Velg ønsket levering eller henting før betaling.</div>
+                <div id="customDeliveryOptions" class="delivery-options-grid"></div>
+                <div class="vipps-pay-box">
+                  <button type="button" class="btn btn-vipps vipps-reveal-btn" onclick="revealVippsBox(this)" data-i18n="vippsClickPay">Trykk for å betale med Vipps</button>
+                  <div class="vipps-revealed" style="display:none; width:100%; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:10px;">
+                    <span class="vipps-pay-text"><span data-i18n="vippsBoxText">Vipps-nummer:</span> <strong>405 91 674</strong></span>
+                    <button type="button" class="btn btn-vipps" onclick="copyVippsNumber(this)" data-i18n="vippsBtnLabel">Kopier nummer</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-group">
+                <label for="customFile" data-i18n="lblFile">Bilde, logo eller skisse (valgfritt)</label>
+                <div class="file-box">
+                  <input type="file" id="customFile" name="attachment" accept="image/*,.pdf" />
+                </div>
+              </div>
+
+              <label class="consent-row">
+                <input type="checkbox" name="consent" required />
+                <span data-i18n="consentText">Jeg samtykker til at _lagvis_ kan kontakte meg via oppgitte kontaktopplysninger i forbindelse med forespørselen min.</span>
+              </label>
+
+              <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btnSendCustom">Send forespørsel</button>
+              <div id="customConfirmationBox" class="status-box"></div>
+            </form>
+          </div>
+        </section>
+
+      </main>
+
+      <footer>
+        <div class="container">
+          <p><strong>_lagvis_</strong> — <span data-i18n="tagline">Lag din egen gave</span> • @_lagvis_</p>
         </div>
-      </div>
-    </section>
+      </footer>
 
-    <section id="custom-order">
-      <div class="section-head">
-        <h2 data-i18n="customTitle">Individuell bestilling og forespørsel</h2>
-        <p data-i18n="customSub">For spesialbestillinger, farger, navn, logo eller egen idé. Vi avtaler først detaljer, levering og pris, og sender Vipps-info i dialogen.</p>
-      </div>
-
-      <div class="form-card">
-        <form id="customInquiryForm" action="https://formsubmit.co/Dp120494fsg@gmail.com" method="POST" enctype="multipart/form-data">
-          <input type="hidden" name="_subject" value="Ny individuell forespørsel fra _lagvis_!" />
-          <input type="hidden" name="_captcha" value="false" />
-          <input type="hidden" id="customDeliveryField" name="delivery_option" value="" />
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="customName" data-i18n="lblName">Ditt navn *</label>
-              <input type="text" id="customName" name="name" required />
-            </div>
-            <div class="form-group">
-              <label for="customContact" data-i18n="lblContact">Telefon eller Instagram / TikTok *</label>
-              <input type="text" id="customContact" name="contact" required placeholder="+47 ... / @_lagvis_" />
-            </div>
-          </div>
-
-          <div class="form-grid">
-            <div class="form-group">
-              <label for="customEmail" data-i18n="lblEmail">E-post (valgfritt)</label>
-              <input type="email" id="customEmail" name="email" placeholder="name@example.com" />
-            </div>
-            <div class="form-group">
-              <label for="customTopic" data-i18n="lblTopic">Kategori / Type</label>
-              <select id="customTopic" name="topic">
-                <option value="unsure" data-i18n="optUnsure">Usikker — hjelp meg å velge</option>
-                <option value="custom" data-i18n="optCustom">Egen idé / Individuell bestilling</option>
-                <option value="1" data-i18n="opt1">1. QR-skilt, Vipps-stativer og navigasjon</option>
-                <option value="2" data-i18n="opt2">2. Bedriftsgaver, suvenirer og premier</option>
-                <option value="3" data-i18n="opt3">3. Gaver til høytider, familie og «Dine ideer»</option>
-                <option value="4" data-i18n="opt4">4. Lamper, fotolamper og vaser</option>
-                <option value="5" data-i18n="opt5">5. Byggesett og leker for barn (PLA)</option>
-              </select>
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="customSelectedItem" data-i18n="lblSelectedItem">Valgt vare eller idé</label>
-            <input type="text" id="customSelectedItem" name="selected_item" placeholder="..." />
-          </div>
-
-          <div class="form-group">
-            <label for="customMessage" data-i18n="lblMessage">Beskrivelse, farger, tekst, størrelse eller antall *</label>
-            <textarea id="customMessage" name="message" rows="4" required></textarea>
-          </div>
-
-          <div class="delivery-box" id="customDeliveryBox">
-            <div class="delivery-box-title" data-i18n="deliveryTitle">Levering eller henting (velg ett alternativ)</div>
-            <div class="delivery-box-sub" data-i18n="deliverySub">Vi avtaler tidspunkt og detaljer før betaling via Vipps.</div>
-            <div id="customDeliveryOptions" class="delivery-options-grid"></div>
-            <div class="delivery-notice" data-i18n="prepayNotice">
-              Viktig: Detaljer om bestilling og levering avtales først med deg — deretter sender vi Vipps-informasjon.
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="customFile" data-i18n="lblFile">Bilde, logo eller skisse (valgfritt)</label>
-            <div class="file-box">
-              <input type="file" id="customFile" name="attachment" accept="image/*,.pdf" />
-            </div>
-          </div>
-
-          <label class="consent-row">
-            <input type="checkbox" name="consent" required />
-            <span data-i18n="consentText">Jeg samtykker til at _lagvis_ kan kontakte meg via oppgitte kontaktopplysninger i forbindelse med forespørselen min.</span>
-          </label>
-
-          <button type="submit" class="btn btn-primary" style="width:100%;" data-i18n="btnSendCustom">Send forespørsel for å avtale detaljer (deretter Vipps)</button>
-          <div id="customConfirmationBox" class="status-box"></div>
-        </form>
-      </div>
-    </section>
-
-  </main>
-
-  <footer>
-    <div class="container">
-      <p><strong>_lagvis_</strong> — <span data-i18n="tagline">Lag din egen gave</span> • @_lagvis_</p>
     </div>
-  </footer>
+  </div>
+
+  <!-- Quick Add-to-Cart Modal -->
+  <div id="addCartModal" class="modal-backdrop" onclick="if(event.target===this) closeAddModal()">
+    <div class="modal-box">
+      <div class="modal-title" data-i18n="modalSelectQtyTitle">Velg antall</div>
+      <div id="modalItemName" class="modal-item-name"></div>
+      <div class="modal-qty-row">
+        <span data-i18n="modalQtyLabel">Antall:</span>
+        <div class="modal-qty-controls">
+          <button type="button" class="modal-qty-btn" onclick="stepModalQty(-1)">−</button>
+          <span id="modalQtyValue" class="modal-qty-num">1</span>
+          <button type="button" class="modal-qty-btn" onclick="stepModalQty(1)">+</button>
+        </div>
+      </div>
+      <div id="modalSubtotal" class="modal-subtotal"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-vipps" onclick="confirmModalAndPay()" data-i18n="modalGoPay">Gå til betaling</button>
+        <button type="button" class="btn btn-primary" onclick="confirmModalAndContinue()" data-i18n="modalContinue">Fortsett å velge</button>
+      </div>
+    </div>
+  </div>
 
   <script>
+    /* Visual Inspector Helpers */
+    function toggleInspectorBar() {
+      const bar = document.getElementById("inspectorBar");
+      const btn = document.getElementById("toggleInspectorBtn");
+      const isCollapsed = bar.classList.toggle("collapsed");
+      btn.textContent = isCollapsed ? "Розгорнути панель" : "Згорнути панель";
+    }
+
+    function setViewportMode(mode) {
+      const stage = document.getElementById("previewStage");
+      const frame = document.getElementById("viewportFrame");
+      const readout = document.getElementById("viewportReadout");
+
+      document.querySelectorAll(".vp-btn").forEach((btn) => {
+        btn.classList.toggle("active", btn.getAttribute("data-vp") === mode);
+      });
+
+      if (mode === "tablet") {
+        stage.classList.add("framed");
+        frame.style.maxWidth = "768px";
+        readout.textContent = "Tablet (768px)";
+      } else if (mode === "mobile") {
+        stage.classList.add("framed");
+        frame.style.maxWidth = "390px";
+        readout.textContent = "Mobile (390px)";
+      } else {
+        stage.classList.remove("framed");
+        frame.style.maxWidth = "100%";
+        readout.textContent = "Desktop (100%)";
+      }
+    }
+
+    function jumpToSection(id) {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
     function driveIdFromUrl(url) {
       const m = String(url || "").match(/\/d\/([a-zA-Z0-9_-]+)/);
       return m ? m[1] : "";
@@ -788,7 +1110,7 @@
       { id: 1, pillar: 3, sub: "3.1", nameNo: "Nisse lampe", nameUk: "Світильник гном", nameEn: "Nisse Lamp", descNo: "Dekorativ nisselampe i PLA for julestemning.", descUk: "Декоративний світильник-гном із PLA для святкового настрою.", descEn: "Decorative Nisse lamp in PLA for festive mood.", price: "350", numericPrice: 350, stock: "ready", link: "https://drive.google.com/file/d/1f-jnYBrkj30Vs_UBt4ryAJkQVqFY1BZR/view?usp=drivesdk" },
       { id: 2, pillar: 3, sub: "3.1", nameNo: "Årdal gamle kirke lampe", nameUk: "Стара церква Ордал світильник", nameEn: "Årdal Old Church Lamp", descNo: "Stemningsskapende lampe inspirert av Årdal gamle kirke.", descUk: "Атмосферний світильник за мотивами старої церкви в Ордалі.", descEn: "Mood lamp inspired by Årdal Old Church.", price: "180", numericPrice: 180, stock: "ready", link: "https://drive.google.com/file/d/1muEz0wiCw5ITNJf3FcKdiPyXJ6N6TuBm/view?usp=drivesdk" },
       { id: 3, pillar: 3, sub: "3.1", nameNo: "Henge- og bordlampe", nameUk: "Світильник підвісний і на стіл", nameEn: "Hanging & Table Lamp", descNo: "Allsidig lampe som kan henges eller settes på bord.", descUk: "Універсальний світильник для підвішування або на стіл.", descEn: "Versatile lamp for hanging or table placement.", price: "170", numericPrice: 170, stock: "ready", link: "https://drive.google.com/file/d/1YOZBKv3dtYDuFKeGbo4rkCMB77m9Wu6U/view?usp=drivesdk" },
-      { id: 5, pillar: 3, sub: "3.1", nameNo: "3D-duer (én / par)", nameUk: "Голуби об'ємні (один / пара)", nameEn: "3D Doves (Single / Pair)", descNo: "3D-duer til juletre eller dekor (én stk eller par).", descUk: "Об'ємні голуби для ялинки чи декору (один або пара).", descEn: "3D doves for tree or decor (single or pair).", price: "80 / 150", numericPrice: 80, stock: "ready", link: "https://drive.google.com/file/d/1D5ppjhvbWqyJ1y7auGpUsUD0kgU9B31c/view?usp=drivesdk" },
+      { id: 5, pillar: 3, sub: "3.1", nameNo: "3D-duer", nameUk: "Голуби об'ємні", nameEn: "3D Doves", descNo: "3D-duer til juletre eller dekor.", descUk: "Об'ємні голуби для ялинки чи декору.", descEn: "3D doves for tree or decor.", price: "80", numericPrice: 80, stock: "ready", link: "https://drive.google.com/file/d/1D5ppjhvbWqyJ1y7auGpUsUD0kgU9B31c/view?usp=drivesdk" },
       { id: 7, pillar: 3, sub: "3.1", nameNo: "Sammenleggbar mønsterkule", nameUk: "Куля ажурна витончена", nameEn: "Delicate Foldable Pattern Ornament", descNo: "Ajour julekule med fint mønster.", descUk: "Витончена ажурна куля з декоративним візерунком.", descEn: "Delicate openwork ornament with fine pattern.", price: "120", numericPrice: 120, stock: "ready", link: "https://drive.google.com/file/d/1CGpEiSGBrI4UHa913zn-0PE7mV0RcnHp/view?usp=drivesdk" },
       { id: 8, pillar: 3, sub: "3.1", nameNo: "Eventyrkule", nameUk: "Куля казка", nameEn: "Fairytale Ornament", descNo: "Dekorativ julekule med eventyrmotiv.", descUk: "Святкова куля з казковим мотивом.", descEn: "Festive ornament with fairytale motif.", price: "120", numericPrice: 120, stock: "ready", link: "https://drive.google.com/file/d/15ArmMKkkg6SmWosD9BROLsFjVP-r0x_Z/view?usp=drivesdk" },
       { id: 10, pillar: 3, sub: "3.1", nameNo: "Flettet ekorn", nameUk: "Білка плетена", nameEn: "Woven Squirrel", descNo: "Ekorn med flettet struktur til pynt.", descUk: "Декоративна білка з плетеною текстурою.", descEn: "Decorative squirrel with woven texture.", price: "100", numericPrice: 100, stock: "ready", link: "https://drive.google.com/file/d/1wbav1LAoz3KekhCjQNonhexDxZt1yaae/view?usp=drivesdk" },
@@ -927,7 +1249,7 @@
         tabHoliday: "Jul og Nyttår (3.1)",
         tabInteractive: "Interaktive leker & fidgets (5.3)",
         helpTitle: "Usikker på hva du skal velge?",
-        helpText: "Send oss en melding med hva du ser etter eller hvem gaven er til — så tar vi kontakt og foreslår alternativer før vi deler Vipps-detaljer.",
+        helpText: "Send oss en melding med hva du ser etter eller hvem gaven er til — så tar vi kontakt og foreslår alternativer for deg.",
         helpBtn: "Spør oss",
         catTitle: "Katalog — 5 hovedkategorier",
         catSub: "Velg kategori og underkategori. Tilgjengelige varer kan legges i handlekurven, og alle varer kan også bestilles på forespørsel.",
@@ -941,22 +1263,23 @@
         askItem: "Spør / Tilpass",
         cartBtn: "Handlekurv",
         cartTitle: "Handlekurv (varer på lager)",
-        cartSub: "Velg varer i katalogen, velg leveringsmåte og send forespørselen. Vi avtaler detaljer først og sender deretter Vipps-info.",
+        cartSub: "Velg varer i katalogen, velg leveringsmåte og gå til betaling.",
         cartEmpty: "Handlekurven er tom foreløpig.",
         cartTotal: "Sum",
-        cartNote: "Vennligst merk: «80 / 150», frakt/levering og avtalte priser beregnes endelig ved bekreftelse.",
-        btnProceedPay: "Gå til bestilling / avtale",
+        btnProceedPay: "Gå til betaling (Vipps)",
         deliveryTitle: "Levering eller henting (velg ett alternativ)",
-        deliverySub: "Klikk på alternativet som passer best — vi kontakter deg for å avtale detaljer før Vipps.",
-        prepayNotice: "Viktig: Bestillings- og leveringsdetaljer avtales først i dialogen — deretter sender vi Vipps-detaljer.",
+        deliverySub: "Velg ønsket levering eller henting før betaling.",
+        vippsClickPay: "Trykk for å betale med Vipps",
+        vippsBoxText: "Vipps-nummer:",
+        vippsBtnLabel: "Kopier nummer",
         lblDeliveryNote: "Kommentar til levering / henting (valgfritt)",
-        checkoutHeading: "Bestillingsbekreftelse (Avtale først → Vipps)",
-        checkoutSummaryPrefix: "Foreløpig sum: ",
-        checkoutSummarySuffix: " NOK. Fyll inn navn og kontakt — så tar vi kontakt for å avtale detaljer og levering før Vipps.",
-        btnConfirmOrder: "Send bestilling for å avtale detaljer (deretter Vipps)",
-        cartConfirmedMsg: "Bestillingen er sendt for {total} NOK ({delivery}). Vi kontakter deg på {contact} for å avtale detaljer før Vipps.",
+        checkoutHeading: "Betaling og bestilling",
+        checkoutSummaryPrefix: "Totalt å betale: ",
+        checkoutSummarySuffix: " NOK. Betal via Vipps til nummeret under og send bestillingen.",
+        btnConfirmOrder: "Send bestilling",
+        cartConfirmedMsg: "Bestillingen er sendt for {total} NOK ({delivery}). Vi kontakter deg på {contact}.",
         customTitle: "Individuell bestilling og forespørsel",
-        customSub: "For spesialbestillinger, farger, navn, logo eller egen idé. Vi avtaler først detaljer, levering og pris, og sender Vipps-info i dialogen.",
+        customSub: "For spesialbestillinger, farger, navn, logo eller egen idé. Pris og detaljer avtales ved forespørsel.",
         lblName: "Ditt navn *",
         lblContact: "Telefon eller Instagram / TikTok *",
         lblEmail: "E-post (valgfritt)",
@@ -972,9 +1295,13 @@
         lblMessage: "Beskrivelse, farger, tekst, størrelse eller antall *",
         lblFile: "Bilde, logo eller skisse (valgfritt)",
         consentText: "Jeg samtykker til at _lagvis_ kan kontakte meg via oppgitte kontaktopplysninger i forbindelse med forespørselen min.",
-        btnSendCustom: "Send forespørsel for å avtale detaljer (deretter Vipps)",
-        customConfirmedMsg: "Forespørselen er sendt ({delivery}). Vi kontakter deg på {contact} for å avtale detaljer før Vipps.",
-        removeBtn: "Fjern"
+        btnSendCustom: "Send forespørsel",
+        customConfirmedMsg: "Forespørselen er sendt ({delivery}). Vi kontakter deg på {contact}.",
+        removeBtn: "Fjern",
+        modalSelectQtyTitle: "Velg antall",
+        modalQtyLabel: "Antall:",
+        modalGoPay: "Gå til betaling",
+        modalContinue: "Fortsett å velge"
       },
       uk: {
         tagline: "Створи свій подарунок",
@@ -989,7 +1316,7 @@
         tabHoliday: "Різдво та Новий рік (3.1)",
         tabInteractive: "Інтерактивні іграшки та фіджети (5.3)",
         helpTitle: "Не визначилися з вибором?",
-        helpText: "Напишіть нам, що шукаєте або кому подарунок — ми зв'яжемося, узгодимо деталі й доставку та лише потім надішлемо реквізити Vipps.",
+        helpText: "Напишіть нам, що шукаєте або кому подарунок — ми зв'яжемося та підкажемо найкращі варіанти.",
         helpBtn: "Запитати",
         catTitle: "Каталог — 5 основних розділів",
         catSub: "Обирайте розділ та підрозділ. Готові товари можна додати в кошик, а будь-яку позицію — замовити індивідуально.",
@@ -1003,22 +1330,23 @@
         askItem: "Запитати / Змінити",
         cartBtn: "Кошик",
         cartTitle: "Кошик (готові вироби)",
-        cartSub: "Обирайте товари, натисніть зручний варіант доставки та надішліть запит. Спочатку узгоджуємо деталі й відправку, а потім — Vipps.",
+        cartSub: "Оберіть спосіб отримання та перейдіть до оплати.",
         cartEmpty: "Кошик поки що порожній.",
         cartTotal: "Сума",
-        cartNote: "Примітка: варіанти «80 / 150», доставка та індивідуальні ціни уточнюються при підтвердженні.",
-        btnProceedPay: "Оформити / Узгодити замовлення",
+        btnProceedPay: "Перейти до оплати (Vipps)",
         deliveryTitle: "Доставка або самовивіз (оберіть один варіант)",
-        deliverySub: "Оберіть варіант — ми зв'яжемося, запропонуємо деталі та надішлемо реквізити Vipps після узгодження.",
-        prepayNotice: "Важливо: Деталі замовлення та доставки спочатку обговорюються з вами — після цього надаємо дані для Vipps.",
+        deliverySub: "Оберіть зручний варіант доставки чи самовивозу перед оплатою.",
+        vippsClickPay: "Натисніть, щоб оплатити через Vipps",
+        vippsBoxText: "Номер Vipps:",
+        vippsBtnLabel: "Скопіювати номер",
         lblDeliveryNote: "Коментар щодо доставки / часу (за бажанням)",
-        checkoutHeading: "Підтвердження запиту (Спочатку узгодження → потім Vipps)",
-        checkoutSummaryPrefix: "Попередня сума: ",
-        checkoutSummarySuffix: " NOK. Вкажіть ім'я та контакт — ми зв'яжемося, щоб узгодити деталі й доставку перед оплатою через Vipps.",
-        btnConfirmOrder: "Надіслати запит для узгодження деталей (потім Vipps)",
-        cartConfirmedMsg: "Запит надіслано на суму {total} NOK ({delivery}). Ми зв'яжемося з вами за контактом {contact} до оплати у Vipps.",
+        checkoutHeading: "Оплата та оформлення",
+        checkoutSummaryPrefix: "До оплати: ",
+        checkoutSummarySuffix: " NOK. Перекажіть суму через Vipps на номер нижче та надішліть замовлення.",
+        btnConfirmOrder: "Надіслати замовлення",
+        cartConfirmedMsg: "Замовлення надіслано на суму {total} NOK ({delivery}). Ми зв'яжемося з вами за контактом {contact}.",
         customTitle: "Індивідуальне замовлення та зворотний зв'язок",
-        customSub: "Для індивідуальних виробів, кольорів, написів, логотипів або власної ідеї. Спочатку узгоджуємо деталі, доставку й ціну, а потім — Vipps.",
+        customSub: "Для індивідуальних виробів, кольорів, написів, логотипів або власної ідеї. Узгодження ціни та деталей відбувається тут.",
         lblName: "Ваше ім'я *",
         lblContact: "Телефон або нік у Instagram / TikTok *",
         lblEmail: "E-mail (за бажанням)",
@@ -1033,10 +1361,14 @@
         lblSelectedItem: "Обраний виріб або ідея",
         lblMessage: "Опис побажань, кольори, текст, розмір або кількість *",
         lblFile: "Фото, логотип або ескіз (за бажанням)",
-        consentText: "Я погоджуюся на те, щоб _lagvis_ зв'язався зі мною за вказаними контактними даними щодо мого запиту.",
-        btnSendCustom: "Надіслати запит для узгодження деталей (потім Vipps)",
-        customConfirmedMsg: "Запит надіслано ({delivery}). Ми зв'яжемося з вами за контактом {contact} до оплати у Vipps.",
-        removeBtn: "Видалити"
+        consentText: "Я погоджуся на те, щоб _lagvis_ зв'язався зі мною за вказаними контактними даними щодо мого запиту.",
+        btnSendCustom: "Надіслати запит",
+        customConfirmedMsg: "Запит надіслано ({delivery}). Ми зв'яжемося з вами за контактом {contact}.",
+        removeBtn: "Видалити",
+        modalSelectQtyTitle: "Оберіть кількість",
+        modalQtyLabel: "Кількість:",
+        modalGoPay: "Перейти до оплати",
+        modalContinue: "Продовжити вибір"
       },
       en: {
         tagline: "Create your own gift",
@@ -1051,7 +1383,7 @@
         tabHoliday: "Christmas & New Year (3.1)",
         tabInteractive: "Interactive toys & fidgets (5.3)",
         helpTitle: "Not sure what to pick?",
-        helpText: "Send us a note about what you are looking for or who the gift is for — we will reach out and agree on details & delivery before Vipps.",
+        helpText: "Send us a note about what you are looking for or who the gift is for — we will reach out and suggest options.",
         helpBtn: "Ask us",
         catTitle: "Catalog — 5 main categories",
         catSub: "Choose a category and subcategory. Ready items can be added to the cart, and any item can also be requested custom.",
@@ -1065,22 +1397,23 @@
         askItem: "Ask / Customize",
         cartBtn: "Cart",
         cartTitle: "Cart (ready items)",
-        cartSub: "Pick items, choose a delivery option, and submit. We discuss details and delivery first, then share Vipps info.",
+        cartSub: "Pick a delivery option and proceed to payment.",
         cartEmpty: "Your cart is currently empty.",
         cartTotal: "Total",
-        cartNote: "Note: «80 / 150», shipping/delivery, and custom prices are finalized upon confirmation.",
-        btnProceedPay: "Proceed to order / arrangement",
+        btnProceedPay: "Go to payment (Vipps)",
         deliveryTitle: "Delivery or pickup (choose one option)",
-        deliverySub: "Pick an option — we will contact you to discuss details and options before Vipps.",
-        prepayNotice: "Important: Order and delivery details are discussed first — Vipps details follow after confirmation.",
+        deliverySub: "Pick a delivery or pickup option before payment.",
+        vippsClickPay: "Click to pay with Vipps",
+        vippsBoxText: "Vipps number:",
+        vippsBtnLabel: "Copy number",
         lblDeliveryNote: "Note on delivery / timing (optional)",
-        checkoutHeading: "Order request (Details first → then Vipps)",
-        checkoutSummaryPrefix: "Estimated total: ",
-        checkoutSummarySuffix: " NOK. Enter your name and contact — we will reach out to discuss details and delivery before Vipps.",
-        btnConfirmOrder: "Send request to discuss details (then Vipps)",
-        cartConfirmedMsg: "Order request sent for {total} NOK ({delivery}). We will contact you via {contact} before Vipps payment.",
+        checkoutHeading: "Payment & order",
+        checkoutSummaryPrefix: "Total to pay: ",
+        checkoutSummarySuffix: " NOK. Pay via Vipps to the number below and submit your order.",
+        btnConfirmOrder: "Send order",
+        cartConfirmedMsg: "Order sent for {total} NOK ({delivery}). We will contact you via {contact}.",
         customTitle: "Custom order & inquiry",
-        customSub: "For custom requests, colors, names, logos, or your own idea. We first agree on details, delivery, and price, then share Vipps details.",
+        customSub: "For custom requests, colors, names, logos, or your own idea. Pricing and details are arranged here.",
         lblName: "Your name *",
         lblContact: "Phone or Instagram / TikTok *",
         lblEmail: "Email (optional)",
@@ -1096,9 +1429,13 @@
         lblMessage: "Description, colors, text, size, or quantity *",
         lblFile: "Photo, logo, or sketch (optional)",
         consentText: "I agree that _lagvis_ may contact me using the provided contact details regarding my inquiry.",
-        btnSendCustom: "Send request to discuss details (then Vipps)",
-        customConfirmedMsg: "Inquiry sent ({delivery}). We will reach out to {contact} before Vipps.",
-        removeBtn: "Remove"
+        btnSendCustom: "Send inquiry",
+        customConfirmedMsg: "Inquiry sent ({delivery}). We will reach out to {contact}.",
+        removeBtn: "Remove",
+        modalSelectQtyTitle: "Select quantity",
+        modalQtyLabel: "Quantity:",
+        modalGoPay: "Go to payment",
+        modalContinue: "Continue shopping"
       }
     };
 
@@ -1106,6 +1443,8 @@
     let currentSpotlight = "3.1";
     let cart = [];
     let selectedDeliveryId = DELIVERY_OPTIONS[0].id;
+    let activeModalProductId = null;
+    let activeModalQty = 1;
 
     function t(key) {
       return (I18N[currentLang] && I18N[currentLang][key]) || I18N.no[key] || key;
@@ -1245,7 +1584,7 @@
         addBtn.type = "button";
         addBtn.className = "btn-add-cart";
         addBtn.textContent = t("addCart");
-        addBtn.addEventListener("click", () => addToCart(item.id));
+        addBtn.addEventListener("click", () => openAddModal(item.id));
         actions.appendChild(addBtn);
       }
 
@@ -1264,6 +1603,49 @@
       card.appendChild(actions);
 
       return card;
+    }
+
+    /* Quick Quantity Modal Logic */
+    function openAddModal(productId) {
+      const prod = PRODUCTS.find((p) => String(p.id) === String(productId));
+      if (!prod) return;
+      activeModalProductId = prod.id;
+      activeModalQty = 1;
+      updateModalUI();
+      document.getElementById("addCartModal").classList.add("open");
+    }
+
+    function closeAddModal() {
+      document.getElementById("addCartModal").classList.remove("open");
+      activeModalProductId = null;
+    }
+
+    function stepModalQty(delta) {
+      activeModalQty = Math.max(1, activeModalQty + delta);
+      updateModalUI();
+    }
+
+    function updateModalUI() {
+      const prod = PRODUCTS.find((p) => String(p.id) === String(activeModalProductId));
+      if (!prod) return;
+      document.getElementById("modalItemName").textContent = `${getProductName(prod)} — ${prod.numericPrice} NOK`;
+      document.getElementById("modalQtyValue").textContent = activeModalQty;
+      document.getElementById("modalSubtotal").textContent = `${t("cartTotal")}: ${prod.numericPrice * activeModalQty} NOK`;
+    }
+
+    function commitModalToCart() {
+      if (activeModalProductId === null) return;
+      addToCart(activeModalProductId, activeModalQty);
+      closeAddModal();
+    }
+
+    function confirmModalAndContinue() {
+      commitModalToCart();
+    }
+
+    function confirmModalAndPay() {
+      commitModalToCart();
+      openCartCheckout();
     }
 
     function setSpotlight(subCode) {
@@ -1368,17 +1750,16 @@
       });
     }
 
-    function addToCart(productId) {
+    function addToCart(productId, qtyToAdd = 1) {
       const prod = PRODUCTS.find((p) => String(p.id) === String(productId));
       if (!prod) return;
       const existing = cart.find((c) => String(c.id) === String(productId));
       if (existing) {
-        existing.qty += 1;
+        existing.qty += qtyToAdd;
       } else {
-        cart.push({ id: prod.id, qty: 1 });
+        cart.push({ id: prod.id, qty: qtyToAdd });
       }
       renderCart();
-      document.getElementById("cartCheckoutPanel").classList.remove("active");
     }
 
     function changeQty(productId, delta) {
@@ -1389,11 +1770,19 @@
         cart.splice(idx, 1);
       }
       renderCart();
+      if (document.getElementById("cartCheckoutPanel").classList.contains("active")) {
+        updateCheckoutSummaryText();
+      }
     }
 
     function removeFromCart(productId) {
       cart = cart.filter((c) => String(c.id) !== String(productId));
       renderCart();
+      if (cart.length === 0) {
+        document.getElementById("cartCheckoutPanel").classList.remove("active");
+      } else if (document.getElementById("cartCheckoutPanel").classList.contains("active")) {
+        updateCheckoutSummaryText();
+      }
     }
 
     function getCartTotal() {
@@ -1428,7 +1817,7 @@
         row.innerHTML = `
           <div class="cart-row-info">
             <div class="cart-row-title">${getProductName(prod)}</div>
-            <div class="cart-row-sub">${prod.price} NOK × ${entry.qty} = <strong>${prod.numericPrice * entry.qty} NOK</strong></div>
+            <div class="cart-row-sub">${prod.numericPrice} NOK × ${entry.qty} = <strong>${prod.numericPrice * entry.qty} NOK</strong></div>
           </div>
           <div class="qty-controls">
             <button type="button" class="qty-btn" onclick="changeQty('${prod.id}', -1)">−</button>
@@ -1463,7 +1852,33 @@
       const panel = document.getElementById("cartCheckoutPanel");
       updateCheckoutSummaryText();
       panel.classList.add("active");
-      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      panel.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    function revealVippsBox(btn) {
+      const box = btn.closest(".vipps-pay-box");
+      btn.style.display = "none";
+      const rev = box.querySelector(".vipps-revealed");
+      if (rev) rev.style.display = "flex";
+    }
+
+    function revealVippsHero(btn) {
+      btn.removeAttribute("data-i18n");
+      btn.textContent = "Vipps: 405 91 674";
+    }
+
+    function copyVippsNumber(btn) {
+      const orig = btn.textContent;
+      const doneLabel = currentLang === "uk" ? "Скопійовано!" : currentLang === "en" ? "Copied!" : "Kopiert!";
+      const showCopied = () => {
+        btn.textContent = doneLabel;
+        setTimeout(() => { btn.textContent = orig; }, 2000);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText("40591674").then(showCopied).catch(showCopied);
+      } else {
+        showCopied();
+      }
     }
 
     function scrollToCart() {
@@ -1502,6 +1917,7 @@
       renderCatalog();
       renderDeliveryOptions();
       renderCart();
+      if (activeModalProductId !== null) updateModalUI();
       if (document.getElementById("cartCheckoutPanel").classList.contains("active")) {
         updateCheckoutSummaryText();
       }
@@ -1511,80 +1927,16 @@
       btn.addEventListener("click", () => setLanguage(btn.getAttribute("data-lang")));
     });
 
-    // Встав сюди посилання Web App після розгортання Google Apps Script (вигляд: https://script.google.com/macros/s/.../exec)
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbz07tJ8p7NXQ75v9Q6zrt-BZf5yxZxRFPTwYMvJcqrlhU7LyVpcw8QiTIpjB0df7Ro5Fw/exec";
-
-    function readFileAsBase64(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
-        const reader = new FileReader();
-        reader.onload = () => {
-          const result = String(reader.result || "");
-          const base64 = result.includes(",") ? result.split(",")[1] : result;
-          resolve({
-            fileBase64: base64,
-            fileName: file.name,
-            fileMimeType: file.type || "application/octet-stream"
-          });
-        };
-        reader.onerror = () => reject(reader.error);
-        reader.readAsDataURL(file);
-      });
-    }
-
-    async function sendToGoogleDrive(payload) {
-      await fetch(GOOGLE_SCRIPT_URL, {
-        method: "POST",
-        mode: "no-cors",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-    }
-
-    document.getElementById("cartOrderForm").addEventListener("submit", async function (e) {
+    document.getElementById("cartOrderForm").addEventListener("submit", function (e) {
       syncDeliveryHiddenFields();
-      updateCheckoutSummaryText();
       const total = getCartTotal();
-      const nameVal = document.getElementById("cartName").value.trim();
       const contactVal = document.getElementById("cartContact").value.trim();
-      const noteVal = document.getElementById("cartDeliveryNote").value.trim();
-      const itemsVal = document.getElementById("cartOrderPayload").value;
       const deliveryVal = getSelectedDeliveryLabel();
       const box = document.getElementById("cartConfirmationBox");
-      const btn = this.querySelector('button[type="submit"]');
 
-      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_GOOGLE_WEB_APP_URL")) {
+      if (this.getAttribute("action").includes("YOUR_EMAIL_HERE")) {
         e.preventDefault();
-        if (btn) btn.disabled = true;
-        try {
-          await sendToGoogleDrive({
-            formType: "Замовлення",
-            lang: currentLang.toUpperCase(),
-            name: nameVal,
-            contact: contactVal,
-            email: "",
-            topic: "Кошик (готові вироби)",
-            itemsOrSelected: itemsVal,
-            totalNok: total,
-            delivery: deliveryVal,
-            message: noteVal
-          });
-          box.textContent = t("cartConfirmedMsg")
-            .replace("{total}", total)
-            .replace("{delivery}", deliveryVal)
-            .replace("{contact}", contactVal || "—");
-          box.classList.add("visible");
-          cart = [];
-          renderCart();
-          this.reset();
-        } catch (err) {
-          alert("Feil ved sending. Prøv igjen / Помилка відправлення.");
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-        return;
       }
-
       box.textContent = t("cartConfirmedMsg")
         .replace("{total}", total)
         .replace("{delivery}", deliveryVal)
@@ -1592,54 +1944,15 @@
       box.classList.add("visible");
     });
 
-    document.getElementById("customInquiryForm").addEventListener("submit", async function (e) {
+    document.getElementById("customInquiryForm").addEventListener("submit", function (e) {
       syncDeliveryHiddenFields();
-      const nameVal = document.getElementById("customName").value.trim();
       const contactVal = document.getElementById("customContact").value.trim();
-      const emailVal = document.getElementById("customEmail").value.trim();
-      const topicEl = document.getElementById("customTopic");
-      const topicText = topicEl ? topicEl.options[topicEl.selectedIndex].text : "";
-      const selectedItemVal = document.getElementById("customSelectedItem").value.trim();
-      const messageVal = document.getElementById("customMessage").value.trim();
       const deliveryVal = getSelectedDeliveryLabel();
-      const fileInput = document.getElementById("customFile");
-      const fileObj = fileInput && fileInput.files && fileInput.files[0] ? fileInput.files[0] : null;
       const box = document.getElementById("customConfirmationBox");
-      const btn = this.querySelector('button[type="submit"]');
 
-      if (GOOGLE_SCRIPT_URL && !GOOGLE_SCRIPT_URL.includes("PASTE_GOOGLE_WEB_APP_URL")) {
+      if (this.getAttribute("action").includes("YOUR_EMAIL_HERE")) {
         e.preventDefault();
-        if (btn) btn.disabled = true;
-        try {
-          const fileData = await readFileAsBase64(fileObj);
-          await sendToGoogleDrive({
-            formType: "Індивідуальний запит",
-            lang: currentLang.toUpperCase(),
-            name: nameVal,
-            contact: contactVal,
-            email: emailVal,
-            topic: topicText,
-            itemsOrSelected: selectedItemVal,
-            totalNok: "",
-            delivery: deliveryVal,
-            message: messageVal,
-            fileBase64: fileData ? fileData.fileBase64 : "",
-            fileName: fileData ? fileData.fileName : "",
-            fileMimeType: fileData ? fileData.fileMimeType : ""
-          });
-          box.textContent = t("customConfirmedMsg")
-            .replace("{delivery}", deliveryVal)
-            .replace("{contact}", contactVal || "—");
-          box.classList.add("visible");
-          this.reset();
-        } catch (err) {
-          alert("Feil ved sending. Prøv igjen / Помилка відправлення.");
-        } finally {
-          if (btn) btn.disabled = false;
-        }
-        return;
       }
-
       box.textContent = t("customConfirmedMsg")
         .replace("{delivery}", deliveryVal)
         .replace("{contact}", contactVal || "—");
